@@ -141,10 +141,15 @@ authentication details. e.g. `git clone https://username:token@github.com/userna
 
 Alternatively provide a curl `.netrc` file (see below)
 
-### Adding a curl .netrc file
+### Adding a curl .netrc file - RECOMMENDED
 
 You can add this in `deploy/.netrc`.  This can be used to clone dependencies from a private git
 repo using a personal access token.  This will be used by `curl` when cloning the repos.
+
+Generate a fine grained personal access token in:
+  Github > Settings > Personal Access Tokens > Fine-grained tokens
+
+Grant access to the selected private repos you need with the `Contents` read-only permission.
 
 Example `deploy/.netrc` file contents:
 ```
