@@ -42,6 +42,9 @@ defmodule DockerBuild.Dockerfile do
   @doc "Docker `ENV arg`"
   def env(%DF{} = df, arg), do: add_line(df, "ENV", arg)
 
+  @doc "Docker `USER arg`"
+  def user(%DF{} = df, arg), do: add_line(df, "USER", arg)
+
   @doc "Docker `ARG arg`"
   def arg(%DF{} = df, arg), do: add_line(df, "ARG", arg)
 

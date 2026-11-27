@@ -82,6 +82,10 @@ The following additional config values are available:
   assumed to be a non-umbrella project.
   * `:release_manager` - By default, the built-in release mechanism is used, however, if you wish to use distillery, set this to `:distillery`
   * `:plugin_paths` - list of path to source code for custom plugins in your project (see below).  Defaults to `["docker_build/lib"]`.
+  * `:run_as_root` - By default the release runs as an unprivileged user with UID and GID 10001, with
+  `RELEASE_TMP` and `HOME` set to `/tmp`. The release files in `/opt/app` are owned by root, so the app
+  can't change them, and anything it writes at runtime must go to `/tmp` or a mounted volume. Set this
+  to `true` to run as root as before. Distillery releases always run as root.
   * `:build_stage_base_image` - Base image to use for the builder.  Defaults to `elixir:#{elixir_version}`.  If specified this
   the `:elixir_version` parameter is not required and ignored.
 

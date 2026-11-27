@@ -142,6 +142,12 @@ defmodule DockerBuild.Config do
     config(context, :release_manager) || :elixir
   end
 
+  @doc "If `true`, the release runs as root instead of as `non_root_uid/0`. Defaults to `false`."
+  def run_as_root?(context), do: config(context, :run_as_root) == true
+
+  @doc "UID and GID the release runs as, unless `:run_as_root` is set"
+  def non_root_uid, do: 10001
+
   def set_release_stage_base_image(%Config{base_config: base_config} = config, base_image) do
     %Config{config | base_config: Keyword.put(base_config, :release_stage_base_image, base_image)}
   end

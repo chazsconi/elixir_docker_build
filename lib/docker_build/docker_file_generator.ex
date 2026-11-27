@@ -146,6 +146,7 @@ defmodule DockerBuild.DockerfileGenerator do
     # which can be used by the app
     |> arg("COMMIT_SHA=\"<docker-default-commit-sha>\"")
     |> env("COMMIT_SHA=$COMMIT_SHA")
+    |> non_root_user()
     # Set default entrypoint and command
     |> (fn df ->
           if Config.release_manager(df) == :distillery do
@@ -157,6 +158,28 @@ defmodule DockerBuild.DockerfileGenerator do
             |> cmd(["/opt/app/bin/#{Config.app_name(df)}", "start"])
           end
         end).()
+  end
+
+  # Run the release as an unprivileged user. /opt/app stays owned by root, so the app
+  # can read but not change its own code. RELEASE_TMP (where a release writes temporary
+  # files, such as a generated sys.config when `reboot_system_after_config` is on) is
+  # moved to /tmp. The UID is numeric so that Kubernetes' `runAsNonRoot` can verify it.
+  # Not done for distillery, which needs a writable directory inside the release.
+  defp non_root_user(df) do
+    if Config.release_manager(df) == :elixir and not Config.run_as_root?(df) do
+      uid = Config.non_root_uid()
+
+      df
+      |> run([
+        "groupadd --system --gid #{uid} app",
+        "useradd --system --uid #{uid} --gid #{uid} --home-dir /tmp --no-create-home --shell /usr/sbin/nologin app"
+      ])
+      |> env("RELEASE_TMP=/tmp")
+      |> env("HOME=/tmp")
+      |> user("#{uid}:#{uid}")
+    else
+      df
+    end
   end
 
   defp base_docker_ignore(_config) do
