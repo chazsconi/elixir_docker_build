@@ -162,8 +162,9 @@ defmodule DockerBuild.DockerfileGenerator do
 
   # Run the release as an unprivileged user. /opt/app stays owned by root, so the app
   # can read but not change its own code. RELEASE_TMP (where a release writes temporary
-  # files, such as a generated sys.config when `reboot_system_after_config` is on) is
-  # moved to /tmp. The UID is numeric so that Kubernetes' `runAsNonRoot` can verify it.
+  # files, such as a generated sys.config when `reboot_system_after_config` is on) and
+  # the Erlang crash dump (by default erl_crash.dump in the working directory, /opt/app)
+  # are moved to /tmp. The UID is numeric so that Kubernetes' `runAsNonRoot` can verify it.
   # Not done for distillery, which needs a writable directory inside the release.
   defp non_root_user(df) do
     if Config.release_manager(df) == :elixir and not Config.run_as_root?(df) do
@@ -175,6 +176,7 @@ defmodule DockerBuild.DockerfileGenerator do
         "useradd --system --uid #{uid} --gid #{uid} --home-dir /tmp --no-create-home --shell /usr/sbin/nologin app"
       ])
       |> env("RELEASE_TMP=/tmp")
+      |> env("ERL_CRASH_DUMP=/tmp/erl_crash.dump")
       |> env("HOME=/tmp")
       |> user("#{uid}:#{uid}")
     else

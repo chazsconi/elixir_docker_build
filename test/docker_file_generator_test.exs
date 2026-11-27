@@ -25,6 +25,7 @@ defmodule DockerBuild.DockerfileGeneratorTest do
       assert create_user =~ "useradd --system --uid 10001 --gid 10001"
 
       assert {"ENV", "RELEASE_TMP=/tmp"} in instructions
+      assert {"ENV", "ERL_CRASH_DUMP=/tmp/erl_crash.dump"} in instructions
       assert {"ENV", "HOME=/tmp"} in instructions
       assert {"USER", "10001:10001"} in instructions
 
