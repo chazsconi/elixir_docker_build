@@ -1,12 +1,19 @@
 # Changelog
 
-## Unreleased
+## v0.12.0
 
 ### Breaking changes
 * The release now runs as an unprivileged user (UID/GID 10001) instead of root, with
-  `RELEASE_TMP` and `HOME` set to `/tmp` and `ERL_CRASH_DUMP` set to `/tmp/erl_crash.dump`. `/opt/app` stays owned by root, so an app that writes
-  inside its release directory at runtime must write to `/tmp` or a volume instead. Set
-  `run_as_root: true` to keep the old behaviour. Distillery releases are unchanged.
+  `RELEASE_TMP` and `HOME` set to `/tmp` and `ERL_CRASH_DUMP` set to `/tmp/erl_crash.dump`.
+  `/opt/app` stays owned by root, so an app that writes inside its release directory (or, with a
+  relative path, in the working directory `/`) at runtime must write to `/tmp` or a volume instead.
+  Set `run_as_root: true` to keep the old behaviour. Distillery releases are unchanged.
+
+### Enhancements
+* Add `:run_as_root` param
+
+### Other
+* Add tests for the generated release stage
 
 ## v0.11.0
 
